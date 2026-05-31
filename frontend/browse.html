@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Models — PrintVault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { DEFAULT: '#7C3AED', light: '#A78BFA', dark: '#5B21B6' }, accent: '#06B6D4' } } }
+    }
+  </script>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans antialiased">
+
+  <nav class="fixed top-0 w-full z-50 bg-gray-950/80 backdrop-blur border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-2xl font-bold text-brand">Print<span class="text-accent">Vault</span></a>
+      <div class="hidden md:flex gap-8 text-sm text-gray-400">
+        <a href="browse.html" class="text-white font-semibold">Browse</a>
+        <a href="upload.html" class="hover:text-white transition">Upload</a>
+        <a href="#" class="hover:text-white transition">Community</a>
+      </div>
+      <a href="upload.html" class="bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+        Get Started Free
+      </a>
+    </div>
+  </nav>
+
+  <div x-data="browsePage()" x-init="load()" class="max-w-7xl mx-auto px-6 pt-28 pb-24">
+
+    <div class="flex flex-col md:flex-row md:items-center gap-4 mb-8">
+      <div>
+        <h1 class="text-3xl font-black">Browse Models</h1>
+        <p class="text-gray-500 text-sm mt-1" x-text="loading ? 'Loading…' : `${filtered.length} models`"></p>
+      </div>
+      <div class="md:ml-auto flex gap-3">
+        <input
+          x-model="search"
+          @input.debounce.400ms="applyFilters()"
+          type="text"
+          placeholder="Search models..."
+          class="bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-sm w-64 focus:outline-none focus:border-brand" />
+      </div>
+    </div>
+
+    <!-- Tags -->
+    <div class="flex flex-wrap gap-2 mb-8">
+      <template x-for="tag in allTags" :key="tag">
+        <button @click="toggleTag(tag)"
+          :class="activeTag === tag ? 'bg-brand text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'"
+          class="text-xs px-3 py-1 rounded-full transition font-medium" x-text="tag">
+        </button>
+      </template>
+    </div>
+
+    <!-- Sort -->
+    <div class="flex items-center gap-4 mb-6 text-sm text-gray-500">
+      <span>Sort by:</span>
+      <template x-for="s in sorts" :key="s.key">
+        <button @click="setSort(s.key)"
+          :class="sort === s.key ? 'text-white font-semibold' : 'hover:text-gray-300'"
+          class="transition" x-text="s.label">
+        </button>
+      </template>
+    </div>
+
+    <!-- Skeleton -->
+    <div x-show="loading" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <template x-for="i in 12">
+        <div class="bg-gray-900 rounded-2xl overflow-hidden border border-gray-800 animate-pulse">
+          <div class="aspect-square bg-gray-800"></div>
+          <div class="p-4 space-y-2">
+            <div class="h-3 bg-gray-800 rounded w-3/4"></div>
+            <div class="h-3 bg-gray-800 rounded w-1/2"></div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Grid -->
+    <div x-show="!loading" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <template x-for="model in filtered" :key="model.id">
+        <a :href="`model.html?id=${model.id}`"
+           class="group bg-gray-900 rounded-2xl overflow-hidden border border-gray-800 hover:border-brand transition-all duration-200 hover:-translate-y-1">
+          <div class="aspect-square bg-gray-800 overflow-hidden">
+            <img :src="model.preview_url" :alt="model.title"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          </div>
+          <div class="p-4">
+            <div class="flex flex-wrap gap-1 mb-2">
+              <template x-for="tag in (model.tags||[]).slice(0,2)" :key="tag">
+                <span class="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full" x-text="tag"></span>
+              </template>
+            </div>
+            <h3 class="font-semibold text-sm truncate" x-text="model.title"></h3>
+            <p class="text-gray-500 text-xs mt-1" x-text="model.author || model.user_id"></p>
+            <div class="flex items-center gap-3 mt-3 text-xs text-gray-500">
+              <span>❤️ <span x-text="model.likes"></span></span>
+              <span>⬇️ <span x-text="model.downloads"></span></span>
+            </div>
+          </div>
+        </a>
+      </template>
+    </div>
+
+    <div x-show="!loading && filtered.length === 0" class="text-center py-24 text-gray-600">
+      <p class="text-5xl mb-4">🖨️</p>
+      <p class="text-lg font-semibold">No models found</p>
+      <p class="text-sm mt-1">Try a different search or tag</p>
+    </div>
+
+    <div x-show="error" class="mt-6 text-center text-xs text-yellow-500 bg-yellow-500/10 rounded-lg py-2 px-4">
+      ⚠️ Showing demo data — API not reachable (<span x-text="error"></span>)
+    </div>
+  </div>
+
+  <script type="module">
+    import { Models, Search, MOCK_MODELS } from './assets/js/api.js';
+
+    window.browsePage = function () {
+      return {
+        search: '', activeTag: null, sort: 'downloads', loading: true, error: null,
+        sorts: [{ key:'downloads', label:'Most Downloaded' }, { key:'likes', label:'Most Liked' }, { key:'newest', label:'Newest' }],
+        allTags: ['All','utility','decor','toy','mechanical','functional','garden','boat','vase','space'],
+        models: [], filtered: [],
+
+        async load() {
+          try {
+            this.models = await Models.list(48);
+          } catch (e) {
+            this.error = e.message;
+            this.models = MOCK_MODELS;
+          } finally {
+            this.loading = false;
+            this.applyFilters();
+          }
+        },
+
+        toggleTag(tag) {
+          this.activeTag = (tag === 'All' || this.activeTag === tag) ? null : tag;
+          this.applyFilters();
+        },
+
+        setSort(key) { this.sort = key; this.applyFilters(); },
+
+        async applyFilters() {
+          let result = [...this.models];
+          const q = this.search.trim();
+
+          if (q && !this.error) {
+            try { result = await Search.query(q); } catch (_) { /* fall through to client filter */ }
+          }
+          if (q) result = result.filter(m => m.title.toLowerCase().includes(q.toLowerCase()));
+          if (this.activeTag) result = result.filter(m => (m.tags||[]).includes(this.activeTag));
+          if (this.sort === 'downloads') result.sort((a,b) => b.downloads - a.downloads);
+          else if (this.sort === 'likes') result.sort((a,b) => b.likes - a.likes);
+          this.filtered = result;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintKart — 3D Prints Delivered</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── TOP NAV ──────────────────────────────────────────── -->
+  <header class="topnav">
+    <div class="topnav__inner">
+
+      <a href="#" class="topnav__logo">
+        <span class="logo-main">Print</span><span class="logo-sub">kart</span>
+        <small>Explore <span>Plus</span> ✦</small>
+      </a>
+
+      <div class="topnav__search" id="searchBox">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search for 3D models, STL files and more" autocomplete="off" />
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+
+      <nav class="topnav__actions">
+        <button class="action-btn" id="loginBtn">
+          <span class="action-label">Login</span>
+          <small>Account &amp; Orders ▾</small>
+        </button>
+        <button class="action-btn" id="cartBtn">
+          <span class="action-label">🛒 Cart</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button class="action-btn">
+          <span class="action-label">Become</span>
+          <small>a Seller</small>
+        </button>
+      </nav>
+
+    </div>
+
+    <!-- Category strip -->
+    <div class="catstrip" id="catstrip">
+      <button class="cat-btn active" data-cat="all">All</button>
+      <button class="cat-btn" data-cat="functional">⚙️ Functional</button>
+      <button class="cat-btn" data-cat="decor">🏺 Decor</button>
+      <button class="cat-btn" data-cat="toy">🎮 Toys &amp; Hobby</button>
+      <button class="cat-btn" data-cat="fashion">💎 Fashion</button>
+      <button class="cat-btn" data-cat="tool">🔧 Tools</button>
+      <button class="cat-btn" data-cat="education">📐 Education</button>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+
+    <!-- ── LEFT SIDEBAR ────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <h4>FILTERS</h4>
+      </div>
+      <div class="sidebar-section">
+        <h5>PRICE</h5>
+        <label><input type="checkbox" data-price="free" /> Free only</label>
+        <label><input type="checkbox" data-price="under2" /> Under $2</label>
+        <label><input type="checkbox" data-price="under5" /> Under $5</label>
+      </div>
+      <div class="sidebar-section">
+        <h5>RATING</h5>
+        <label><input type="checkbox" data-rating="4" /> 4★ &amp; above</label>
+        <label><input type="checkbox" data-rating="3" /> 3★ &amp; above</label>
+      </div>
+      <div class="sidebar-section">
+        <h5>FORMAT</h5>
+        <label><input type="checkbox" /> STL</label>
+        <label><input type="checkbox" /> 3MF</label>
+        <label><input type="checkbox" /> OBJ</label>
+      </div>
+      <div class="sidebar-section">
+        <h5>DISCOUNT</h5>
+        <label><input type="checkbox" /> 10% or more</label>
+        <label><input type="checkbox" /> 30% or more</label>
+        <label><input type="checkbox" /> 50% or more</label>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT ─────────────────────────────────────── -->
+    <main class="main-content">
+
+      <!-- Banner carousel -->
+      <div class="banner" id="banner">
+        <button class="banner__arrow banner__arrow--left" id="bannerPrev">&#8249;</button>
+        <div class="banner__track" id="bannerTrack">
+          <div class="banner__slide" style="background:linear-gradient(120deg,#1a1f71 0%,#2874f0 100%)">
+            <div class="banner__text">
+              <p class="banner__tag">BIG DEALS</p>
+              <h2>Up to 70% off<br/>3D Print Files</h2>
+              <a href="#products" class="banner__cta">Shop Now →</a>
+            </div>
+            <div class="banner__emoji">🖨️🐉⚙️</div>
+          </div>
+          <div class="banner__slide" style="background:linear-gradient(120deg,#7B2FBE 0%,#C77DFF 100%)">
+            <div class="banner__text">
+              <p class="banner__tag">FREE PICKS</p>
+              <h2>100+ Free Files<br/>Download Today</h2>
+              <a href="#products" class="banner__cta">Grab Free →</a>
+            </div>
+            <div class="banner__emoji">🆓🎁✨</div>
+          </div>
+          <div class="banner__slide" style="background:linear-gradient(120deg,#1B4332 0%,#40916C 100%)">
+            <div class="banner__text">
+              <p class="banner__tag">NEW ARRIVALS</p>
+              <h2>Fresh Drops<br/>Every Week</h2>
+              <a href="#products" class="banner__cta">Explore →</a>
+            </div>
+            <div class="banner__emoji">🚀🦋🏺</div>
+          </div>
+        </div>
+        <button class="banner__arrow banner__arrow--right" id="bannerNext">&#8250;</button>
+        <div class="banner__dots" id="bannerDots"></div>
+      </div>
+
+      <!-- Quick-category icons -->
+      <div class="quick-cats">
+        <a href="#" class="qcat" data-cat="functional"><span>⚙️</span><p>Functional</p></a>
+        <a href="#" class="qcat" data-cat="decor"><span>🏺</span><p>Decor</p></a>
+        <a href="#" class="qcat" data-cat="toy"><span>🐉</span><p>Toys</p></a>
+        <a href="#" class="qcat" data-cat="fashion"><span>💎</span><p>Fashion</p></a>
+        <a href="#" class="qcat" data-cat="tool"><span>🔧</span><p>Tools</p></a>
+        <a href="#" class="qcat" data-cat="education"><span>📐</span><p>Education</p></a>
+        <a href="#" class="qcat" data-cat="all"><span>🛍️</span><p>All Items</p></a>
+      </div>
+
+      <!-- ── DEALS OF THE DAY ──────────────────────────────── -->
+      <section class="deal-section" id="products">
+        <div class="deal-header">
+          <h2>🔥 Deals of the Day</h2>
+          <div class="deal-timer" id="dealTimer">Ends in &nbsp;<strong id="timerVal">00:00:00</strong></div>
+          <a href="#" class="view-all">View All</a>
+        </div>
+        <div class="deal-strip" id="dealStrip"></div>
+      </section>
+
+      <!-- ── PRODUCT LISTING ──────────────────────────────── -->
+      <section class="listing-section">
+        <div class="listing-header">
+          <h2 id="listingTitle">All 3D Models</h2>
+          <div class="sort-bar">
+            <span>Sort by:</span>
+            <select id="sortSelect">
+              <option value="popular">Popularity</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="rating">Rating</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-list" id="productList"></div>
+
+        <div class="no-results" id="noResults" style="display:none">
+          <p>😕 No models found.</p>
+          <button onclick="resetFilters()">Clear filters</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ── CART SIDEBAR ─────────────────────────────────────── -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-panel" id="cartPanel">
+    <div class="cart-panel__header">
+      <h3>My Cart <span id="cartItemCount">0</span></h3>
+      <button id="closeCart">✕</button>
+    </div>
+    <div class="cart-panel__items" id="cartItems">
+      <p class="cart-empty">Your cart is empty</p>
+    </div>
+    <div class="cart-panel__footer" id="cartFooter" style="display:none">
+      <div class="cart-total">
+        <span>Total</span><strong id="cartTotal">$0.00</strong>
+      </div>
+      <button class="btn-place-order" id="placeOrderBtn">Place Order</button>
+    </div>
+  </aside>
+
+  <!-- ── LOGIN MODAL ──────────────────────────────────────── -->
+  <div class="modal-overlay" id="loginOverlay"></div>
+  <div class="modal" id="loginModal">
+    <button class="modal__close" id="closeLogin">✕</button>
+    <div class="modal__left">
+      <h2>Login</h2>
+      <p>Get access to your Orders, Wishlist and Recommendations</p>
+    </div>
+    <div class="modal__right">
+      <input type="text" placeholder="Enter Email / Mobile number" />
+      <p class="modal__terms">By continuing, you agree to PrintKart's <a href="#">Terms</a> and <a href="#">Privacy Policy</a></p>
+      <button class="btn-continue">Continue</button>
+      <p class="modal__new">New to PrintKart? <a href="#">Create account</a></p>
+    </div>
+  </div>
+
+  <!-- ── TOAST ────────────────────────────────────────────── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ── FOOTER ───────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer__cols">
+      <div>
+        <h5>ABOUT</h5>
+        <a href="#">About Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Press</a>
+        <a href="#">Corporate Info</a>
+      </div>
+      <div>
+        <h5>HELP</h5>
+        <a href="#">Payments</a>
+        <a href="#">Shipping</a>
+        <a href="#">Returns</a>
+        <a href="#">FAQ</a>
+      </div>
+      <div>
+        <h5>CREATOR</h5>
+        <a href="#">Sell on PrintKart</a>
+        <a href="#">Upload a Design</a>
+        <a href="#">Creator Guidelines</a>
+        <a href="#">Revenue Share</a>
+      </div>
+      <div>
+        <h5>SOCIAL</h5>
+        <a href="#">Twitter / X</a>
+        <a href="#">Instagram</a>
+        <a href="#">Discord</a>
+        <a href="#">GitHub</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span class="footer__logo">Print<span>kart</span></span>
+      <span>© 2026 PrintKart — All rights reserved</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

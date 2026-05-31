@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Detail — PrintVault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { DEFAULT: '#7C3AED', light: '#A78BFA', dark: '#5B21B6' }, accent: '#06B6D4' } } }
+    }
+  </script>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans antialiased">
+
+  <nav class="fixed top-0 w-full z-50 bg-gray-950/80 backdrop-blur border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-2xl font-bold text-brand">Print<span class="text-accent">Vault</span></a>
+      <div class="hidden md:flex gap-8 text-sm text-gray-400">
+        <a href="browse.html" class="hover:text-white transition">Browse</a>
+        <a href="upload.html" class="hover:text-white transition">Upload</a>
+        <a href="#" class="hover:text-white transition">Community</a>
+      </div>
+      <a href="upload.html" class="bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Get Started Free</a>
+    </div>
+  </nav>
+
+  <div x-data="modelPage()" x-init="load()" class="max-w-6xl mx-auto px-6 pt-28 pb-24">
+
+    <!-- Loading -->
+    <div x-show="loading" class="grid md:grid-cols-2 gap-12 animate-pulse">
+      <div class="aspect-square rounded-2xl bg-gray-900"></div>
+      <div class="space-y-4 pt-4">
+        <div class="h-6 bg-gray-800 rounded w-1/2"></div>
+        <div class="h-10 bg-gray-800 rounded w-3/4"></div>
+        <div class="h-4 bg-gray-800 rounded w-full"></div>
+        <div class="h-4 bg-gray-800 rounded w-5/6"></div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <template x-if="!loading && model">
+      <div>
+        <div class="text-sm text-gray-500 mb-6">
+          <a href="index.html" class="hover:text-white transition">Home</a>
+          <span class="mx-2">/</span>
+          <a href="browse.html" class="hover:text-white transition">Browse</a>
+          <span class="mx-2">/</span>
+          <span class="text-gray-300" x-text="model.title"></span>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-12">
+          <div>
+            <div class="aspect-square rounded-2xl overflow-hidden bg-gray-900 border border-gray-800">
+              <img :src="model.preview_url" :alt="model.title" class="w-full h-full object-cover" />
+            </div>
+            <div class="flex gap-2 mt-4">
+              <template x-for="ext in (model.files||[])" :key="ext">
+                <span class="bg-gray-800 text-accent text-xs font-bold px-3 py-1 rounded-full uppercase" x-text="ext"></span>
+              </template>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-6">
+            <div>
+              <div class="flex flex-wrap gap-2 mb-3">
+                <template x-for="tag in (model.tags||[])" :key="tag">
+                  <a href="browse.html" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-400 px-2 py-1 rounded-full transition" x-text="tag"></a>
+                </template>
+              </div>
+              <h1 class="text-4xl font-black" x-text="model.title"></h1>
+              <div class="flex items-center gap-3 mt-3">
+                <div class="w-8 h-8 rounded-full bg-brand flex items-center justify-center text-xs font-bold"
+                     x-text="(model.author||'?')[0].toUpperCase()"></div>
+                <span class="text-gray-400 text-sm" x-text="model.author || model.user_id"></span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4">
+              <div class="bg-gray-900 rounded-xl p-4 text-center border border-gray-800">
+                <p class="text-2xl font-black text-brand" x-text="model.likes"></p>
+                <p class="text-xs text-gray-500 mt-1">Likes</p>
+              </div>
+              <div class="bg-gray-900 rounded-xl p-4 text-center border border-gray-800">
+                <p class="text-2xl font-black text-accent" x-text="(model.downloads||0).toLocaleString()"></p>
+                <p class="text-xs text-gray-500 mt-1">Downloads</p>
+              </div>
+              <div class="bg-gray-900 rounded-xl p-4 text-center border border-gray-800">
+                <p class="text-2xl font-black text-brand" x-text="model.remixes||0"></p>
+                <p class="text-xs text-gray-500 mt-1">Remixes</p>
+              </div>
+            </div>
+
+            <div x-show="model.description">
+              <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Description</h2>
+              <p class="text-gray-300 leading-relaxed" x-text="model.description"></p>
+            </div>
+
+            <div x-show="(model.settings||[]).length" class="bg-gray-900 rounded-xl p-5 border border-gray-800">
+              <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Suggested Print Settings</h2>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <template x-for="s in (model.settings||[])" :key="s.label">
+                  <div>
+                    <p class="text-gray-500 text-xs" x-text="s.label"></p>
+                    <p class="text-white font-medium mt-0.5" x-text="s.value"></p>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <button @click="download()" class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-4 rounded-xl text-lg transition shadow-lg shadow-brand/30">
+              ⬇️ Download Free
+            </button>
+            <button @click="toggleLike()"
+              :class="liked ? 'border-brand text-brand' : 'border-gray-700 text-gray-400 hover:border-gray-500'"
+              class="w-full border font-semibold py-3 rounded-xl text-sm transition">
+              <span x-text="liked ? '❤️ Liked!' : '🤍 Add to Likes'"></span>
+            </button>
+          </div>
+        </div>
+
+        <div x-show="apiError" class="mt-6 text-center text-xs text-yellow-500 bg-yellow-500/10 rounded-lg py-2 px-4">
+          ⚠️ Showing demo data — API not reachable (<span x-text="apiError"></span>)
+        </div>
+      </div>
+    </template>
+
+    <div x-show="!loading && !model" class="text-center py-32 text-gray-600">
+      <p class="text-5xl mb-4">🔍</p>
+      <p class="text-lg font-semibold">Model not found</p>
+      <a href="browse.html" class="text-brand text-sm mt-2 inline-block hover:underline">← Back to browse</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { Models, MOCK_MODELS } from './assets/js/api.js';
+
+    const DEMO = {
+      ...MOCK_MODELS[4],
+      description: 'A fully articulated print-in-place dragon with 32 segments. No supports needed — just peel it off the plate and flex it! Works great in PETG or TPU for extra flexibility.',
+      files: ['.stl', '.3mf'],
+      remixes: 42,
+      settings: [
+        { label:'Layer Height', value:'0.2mm' }, { label:'Infill', value:'15%' },
+        { label:'Supports',     value:'None'  }, { label:'Material', value:'PLA / PETG' },
+        { label:'Nozzle',       value:'0.4mm' }, { label:'Print Time', value:'~4h 20min' },
+      ]
+    };
+
+    window.modelPage = function () {
+      return {
+        model: null, loading: true, liked: false, apiError: null,
+
+        async load() {
+          const params = new URLSearchParams(location.search);
+          const id = params.get('id');
+          if (!id) { this.loading = false; return; }
+          try {
+            this.model = await Models.get(id);
+          } catch (e) {
+            this.apiError = e.message;
+            this.model = MOCK_MODELS.find(m => m.id === id) || { ...DEMO, id };
+          } finally {
+            this.loading = false;
+          }
+        },
+
+        toggleLike() { this.liked = !this.liked; },
+
+        async download() {
+          if (!this.apiError) {
+            try { await Models.update(this.model.id, { downloads: (this.model.downloads||0) + 1 }); } catch (_) {}
+          }
+          this.model.downloads = (this.model.downloads||0) + 1;
+          alert('Download started! (wire to real storage URL in production)');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
